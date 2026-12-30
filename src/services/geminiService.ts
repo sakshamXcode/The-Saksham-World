@@ -1,13 +1,8 @@
-import { GoogleGenAI, GenerateContentResponse } from "@google/genai";
-import { RESUME_CONTEXT } from "../utils/constants";
+// The page never sees the Gemini key. It asks the functions in /api, and only those talk to Gemini.
+interface ChatTurn { role: 'user' | 'model'; parts: { text: string }[] }
 
-let chatHistory: any[] = [];
-export const setChatHistory = (history: any[]) => { chatHistory = history; };
-
-const SYSTEM_INSTRUCTION = `${RESUME_CONTEXT}
-Identity: You are ALEX, a quirky and sophisticated digital avatar for Saksham Singh. 
-Tone: Witty, polished, and protective. 
-Rules: Refer to Saksham as "Mr. Singh". Answer in the first person. Keep it concise.`;
+let chatHistory: ChatTurn[] = [];
+export const setChatHistory = (history: ChatTurn[]) => { chatHistory = history; };
 
 // Storage Keys
 const CACHE_KEYS = {
@@ -35,26 +30,28 @@ const RUNTIME_FOLDER = {
 };
 
 export const generateResponseStream = async function* (userMessage: string) {
-  const apiKey = process.env.API_KEY || (import.meta as any).env?.VITE_GEMINI_API_KEY;
-  if (!apiKey) { yield "⚠️ API Key missing."; return; }
-
   try {
-    const ai = new GoogleGenAI({ apiKey });
-    const chat = ai.chats.create({
-      model: 'gemini-3-flash-preview',
-      config: { systemInstruction: SYSTEM_INSTRUCTION, temperature: 0.8 },
-      history: chatHistory,
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message: userMessage, history: chatHistory }),
     });
-    
-    const result = await chat.sendMessageStream({ message: userMessage });
+    if (response.status === 429) { yield "⚠️ One moment please, I need to catch my breath. Ask me again in a minute."; return; }
+    if (!response.ok || !response.body) { yield "⚠️ System Error."; return; }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
     let fullResponse = "";
-    for await (const chunk of result) {
-      const c = chunk as GenerateContentResponse;
-      if (c.text) { fullResponse += c.text; yield c.text; }
+    for (;;) {
+      const { done, value } = await reader.read();
+      const text = decoder.decode(value, { stream: !done });
+      if (text) { fullResponse += text; yield text; }
+      if (done) break;
     }
+    if (!fullResponse) { yield "⚠️ System Error."; return; }
     chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
     chatHistory.push({ role: "model", parts: [{ text: fullResponse }] });
-  } catch (error: any) { yield "⚠️ System Error."; }
+  } catch { yield "⚠️ System Error."; }
 };
 
 export const getRandomHeroImage = (theme: 'light' | 'dark'): string => {
@@ -80,7 +77,7 @@ export const hydrateCache = () => {
     });
 };
 
-const generateSingleImage = async (apiKey: string, theme: 'light' | 'dark'): Promise<boolean> => {
+const generateSingleImage = async (theme: 'light' | 'dark'): Promise<boolean> => {
     try {
         const currentCache = JSON.parse(localStorage.getItem(CACHE_KEYS[theme]) || '[]');
         if (currentCache.length >= MAX_CACHE_SIZE) {
@@ -88,29 +85,17 @@ const generateSingleImage = async (apiKey: string, theme: 'light' | 'dark'): Pro
             return false;
         }
 
-        const prompt = theme === 'dark' 
-            ? 'Abstract digital art, obsidian dark background, neon blue cybernetic lines, circuit board patterns, 8k resolution, minimalist, futuristic, low key'
-            : 'Abstract digital art, pure white and softest gray gradients, very minimal fluid shapes, high key lighting, low contrast, clean, subtle corporate aesthetic, 8k resolution';
+        const slot = Math.floor(Math.random() * 5);
+        const response = await fetch(`/api/wallpaper?theme=${theme}&slot=${slot}`);
+        if (!response.ok) throw new Error(`wallpaper ${response.status}`);
 
-        const ai = new GoogleGenAI({ apiKey });
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash-image',
-            contents: { parts: [{ text: prompt }] },
-            config: { imageConfig: { aspectRatio: "16:9" } }
-        });
-
-        if (response.candidates?.[0]?.content?.parts) {
-            for (const part of response.candidates[0].content.parts) {
-                if (part.inlineData?.data) {
-                    const generatedImage = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
-                    
-                    // Add to runtime and save to cache
-                    RUNTIME_FOLDER[theme].unshift(generatedImage); 
-                    const updatedCache = [generatedImage, ...currentCache].slice(0, MAX_CACHE_SIZE);
-                    localStorage.setItem(CACHE_KEYS[theme], JSON.stringify(updatedCache));
-                    return true;
-                }
-            }
+        const { image } = await response.json();
+        if (image && !currentCache.includes(image)) {
+            // Add to runtime and save to cache
+            RUNTIME_FOLDER[theme].unshift(image);
+            const updatedCache = [image, ...currentCache].slice(0, MAX_CACHE_SIZE);
+            localStorage.setItem(CACHE_KEYS[theme], JSON.stringify(updatedCache));
+            return true;
         }
     } catch (e) {
         console.warn(`[ALEX SYSTEM] ${theme} generation failed.`);
@@ -125,9 +110,6 @@ export const replenishAssetPool = async () => {
         return;
     }
 
-    const apiKey = process.env.API_KEY || (import.meta as any).env?.VITE_GEMINI_API_KEY;
-    if (!apiKey) return;
-
     isGenerationSequenceActive = true;
 
     try {
@@ -138,7 +120,7 @@ export const replenishAssetPool = async () => {
         if (storedDark.length < MAX_CACHE_SIZE) {
             console.log("[ALEX SYSTEM] Queue Item 1: Dark Mode Asset...");
             try {
-                darkGenerated = await generateSingleImage(apiKey, 'dark');
+                darkGenerated = await generateSingleImage('dark');
                 if (darkGenerated) console.log("[ALEX SYSTEM] Dark Asset Complete.");
             } catch (e) {
                 console.error("[ALEX SYSTEM] Dark Asset Error. Aborting Queue to save quota.");
@@ -158,7 +140,7 @@ export const replenishAssetPool = async () => {
         if (storedLight.length < MAX_CACHE_SIZE) {
             console.log("[ALEX SYSTEM] Queue Item 2: Light Mode Asset...");
             try {
-                await generateSingleImage(apiKey, 'light');
+                await generateSingleImage('light');
                 console.log("[ALEX SYSTEM] Light Asset Complete.");
             } catch (e) {
                 console.warn("[ALEX SYSTEM] Light Asset Skipped.");
