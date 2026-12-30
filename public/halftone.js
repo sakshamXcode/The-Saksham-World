@@ -1,0 +1,62 @@
+/* Live newspaper halftone. Two plates (black, red) from real photographs or video; a printer's glass shows the original. */
+window.halftone = (cv, o) => {
+  const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return { seen() {} };
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  const FS = `precision highp float;varying vec2 v;uniform sampler2D A,B;uniform vec2 R,M;uniform float C,K,G,L,T,S;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+  vec4 tex(vec2 u,float k){u=clamp(u,0.,1.);u.y=1.-u.y;return mix(texture2D(A,u),texture2D(B,u),k);}
+  float plate(vec2 px,float a,float c,vec2 off,int w){mat2 r=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 g=r*(px+off)/c,id=floor(g)+.5;vec2 at=(id*r)*c-off;float k=smoothstep(h(id)*.7,h(id)*.7+.3,K);
+    vec4 t=tex(at/R,k);float l=dot(t.rgb,vec3(.3,.59,.11));float y=clamp((min(t.r,t.g)-t.b)*2.6-.18,0.,1.);
+    float d;if(w==0)d=1.-smoothstep(.0,1.,(l-.04)*S);else d=y*.82;d*=mix(1.,y>.4&&w==0?.35:1.,1.);
+    float q=length(g-id),rad=sqrt(clamp(d,0.,1.))*.74;return smoothstep(rad+.75/c,rad-.75/c,q)*step(.03,d);}
+  void main(){vec2 px=v*R;float near=smoothstep(L*1.5,0.,distance(px,M))*G;float c=C;
+    float k=plate(px,.785,c,vec2(0.),0),r=plate(px,.26,c,vec2(2.2,-1.6)*(1.+near*3.),1);
+    vec3 ink=vec3(.106,.09,.078),red=vec3(.847,.227,.141);float a=max(k,r);vec3 col=mix(red,ink,k);vec4 o=vec4(col*a,a);
+    float dl=distance(px,M);if(G>.01&&dl<L*G){vec2 u=M+(px-M)*.8;vec4 t=tex(u/R,smoothstep(.45,.55,K));vec3 z=pow(t.rgb,vec3(.82))*1.08;float e=smoothstep(L*G,L*G-2.,dl);float rim=smoothstep(L*G-9.*T,L*G-8.*T,dl);z=mix(z,vec3(.12,.1,.09),rim);z+=.16*smoothstep(.5,0.,distance(px,M+vec2(-L*.35,L*.4))/L);o=mix(o,vec4(z,1.),e);}
+    gl_FragColor=o;}`;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, par = gl.getExtension('KHR_parallel_shader_compile');
+  const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(P, 0, 'p'); gl.linkProgram(P); let u = null;
+  const wire = () => { if (u) return true; if (par && !gl.getProgramParameter(P, par.COMPLETION_STATUS_KHR)) return false; if (!gl.getProgramParameter(P, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(P)); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); u = Object.fromEntries('A B R M C K G L T S'.split(' ').map(n => [n, gl.getUniformLocation(P, n)])); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); return true; };
+  const tx = [0, 1].map(i => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255])); return t; });
+  const up = (i, src) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); };
+  let W = 0, H = 0, D = 1, G = 0, want = 0, mx = -999, my = -999, K = 0, KT = 0, vis = false, dirty = true, imgs = [], over = false;
+  const size = () => { D = Math.min(devicePixelRatio || 1, 2); const w = cv.clientWidth, h = cv.clientHeight; if (!w || (w === W && h === H && cv.width === Math.round(w * D))) return; W = w; H = h; cv.width = Math.round(w * D); cv.height = Math.round(h * D); if (!o.video) compose(); dirty = true; };
+  // paste a cut-out or photograph on a studio grey so the dots have something to fade into
+  const compose = () => W && imgs.forEach((im, i) => { if (!im.complete || !im.naturalWidth) return; const c = document.createElement('canvas'); c.width = Math.round(W * 1.5); c.height = Math.round(H * 1.5); const x = c.getContext('2d'), s = o.src[i]; const g = x.createLinearGradient(0, 0, c.width * .3, c.height); g.addColorStop(0, s.bg0 || '#fff'); g.addColorStop(1, s.bg1 || '#c9c9c9'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    const k = (s.cover ? Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight) : c.height / im.naturalHeight) * (s.z || 1), w = im.naturalWidth * k, h = im.naturalHeight * k; x.filter = s.f || 'none'; x.drawImage(im, c.width * (s.x ?? .5) - w * (s.ax ?? .5), c.height * (s.y ?? 1) - h * (s.ay ?? 1), w, h); if (c.width) up(i, c); if (c.width && imgs.length === 1) up(1, c); });
+  if (o.src) imgs = o.src.map(s => { const i = new Image(); i.onload = () => { compose(); dirty = true; }; i.src = s.u; return i; });
+  if (o.video) { o.video.addEventListener('canplay', () => vis && o.video.play().catch(() => {})); }
+  const pt = e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * W; my = H - (e.clientY - r.top) / r.height * H; };
+  if (!o.noglass) { cv.addEventListener('pointermove', e => { pt(e); want = 1; dirty = true; }); cv.addEventListener('pointerenter', e => { pt(e); over = true; KT = 1; }); cv.addEventListener('pointerleave', () => { want = 0; over = false; dirty = true; }); }
+  let auto = 0;
+  const page = cv.closest('.sheet'); const draw = now => { requestAnimationFrame(draw); if (!vis || (page && page._live === false)) return; size(); if (!W) return;
+    if (o.turn && !over) { if (now > auto) { KT = KT ? 0 : 1; auto = now + (KT ? 5200 : 3200); } }
+    G += (want - G) * .16; K += Math.sign(KT - K) * Math.min(.028, Math.abs(KT - K)); if (Math.abs(KT - K) > .001 || Math.abs(want - G) > .004) dirty = true;
+    if (o.video) { if (o.video.readyState < 2) return; if (o.video.currentTime !== o.vt) { o.vt = o.video.currentTime; up(0, o.video); up(1, o.video); dirty = true; } }
+    if (!dirty || !wire()) return; dirty = false; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(u.R, cv.width, cv.height); gl.uniform2f(u.M, mx * D, my * D); gl.uniform1f(u.C, (o.cell || 6) * D * Math.max(.8, Math.min(1.25, W / 560))); gl.uniform1f(u.K, K); gl.uniform1f(u.G, G); gl.uniform1f(u.L, Math.min(120, W * .24) * D); gl.uniform1f(u.T, D); gl.uniform1f(u.S, o.gain || 1.25); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); if (!cv._on && imgs[0] && imgs[0].complete && imgs[0].naturalWidth) { cv._on = 1; cv.style.backgroundImage = 'none'; } };
+  new IntersectionObserver(e => { vis = e.at(-1).isIntersecting; if (o.video) vis ? o.video.play().catch(() => {}) : o.video.pause(); dirty = true; }).observe(cv); requestAnimationFrame(draw); return { get K() { return K; }, hold(k) { KT = K = k; auto = 1e12; dirty = true; }, free() { if (auto > 1e11) auto = 0; } };
+};
+/* A person cut out of a photograph with scissors: white paper edge, printed dots, placed anywhere each frame by whoever calls draw(). */
+window.cutout = (cv, o) => {
+  const api = { ok: 0, on: null, size() {}, draw() {} }; later(() => cutting(cv, o, api)); return api; };
+const cutting = (cv, o, api) => {
+  const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return;
+  const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}', FS = `precision highp float;uniform sampler2D A,B;uniform vec4 P,Q;uniform vec2 R;uniform float C,K,S,F,N;uniform vec3 W;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+  vec4 one(sampler2D s,vec4 r,vec2 px){vec2 u=(px-r.xy)/r.zw;vec2 i=step(vec2(0.),u)*step(u,vec2(1.));return texture2D(s,clamp(u,0.,1.))*i.x*i.y;}
+  float plate(vec2 px,float a,vec2 off,int w,out float kk){mat2 r=mat2(cos(a),-sin(a),sin(a),cos(a));vec2 q=(px-N*vec2(.5,1.)*R)+off;vec2 g=r*q/C,id=floor(g)+.5;vec2 at=(id*r)*C-off+N*vec2(.5,1.)*R;float n=h(id);float k=smoothstep(n*.7,n*.7+.3,K);kk=k;
+    vec4 t=mix(one(A,P,at),one(B,Q,at),k);float l=dot(t.rgb,vec3(.3,.59,.11));float y=clamp((min(t.r,t.g)-t.b)*2.6-.18,0.,1.);float d=w==0?1.-smoothstep(0.,1.,(l-.04)*S):y*.82;if(w==0&&y>.4)d*=.35;d*=step(.5,t.a);
+    float z=length(g-id),rad=sqrt(clamp(d,0.,1.))*.74;return smoothstep(rad+.75/C,rad-.75/C,z)*step(.03,d);}
+  void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float k1,k2;float k=plate(px,.785,vec2(0.),0,k1),r=plate(px,.26,vec2(2.2,-1.6),1,k2);float al=mix(one(A,P,px).a,one(B,Q,px).a,k1);al=smoothstep(.35,.65,al);
+    vec3 ink=vec3(.106,.09,.078),red=vec3(.847,.227,.141);vec3 c=mix(mix(W,red,r),ink,k);float a=max(max(k,r),F)*al;gl_FragColor=vec4(c*a,a);}`;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(P, x); return x; }, P = gl.createProgram(); const v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, FS); gl.linkProgram(P); let U = null;
+  const par = gl.getExtension('KHR_parallel_shader_compile'), ready = () => { if (U) return true; if (par && !gl.getProgramParameter(P, par.COMPLETION_STATUS_KHR)) { requestAnimationFrame(() => api.on && api.on()); return false; } if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { console.error(gl.getShaderInfoLog(f), gl.getShaderInfoLog(v)); return false; } gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(P, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); U = Object.fromEntries('A B P Q R C K S F N W'.split(' ').map(n => [n, gl.getUniformLocation(P, n)])); gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); return true; };
+  const pic = [], tex = [0, 1].map(i => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return t; });
+  const E = o.edge ?? 9; // the white border the scissors left, except along the bottom
+  o.src.forEach((s, i) => { const im = new Image(); im.onload = () => { const pad = E + 2, c = document.createElement('canvas'); c.width = im.naturalWidth + pad * 2; c.height = im.naturalHeight + pad; const x = c.getContext('2d'); if (E) { const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; const y = m.getContext('2d'); y.drawImage(im, pad, pad); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, m.width, m.height); for (let a = 0; a < 20; a++) x.drawImage(m, Math.cos(a * .314) * E, Math.sin(a * .314) * E); } x.filter = s.f || 'none'; x.drawImage(im, pad, pad);
+    pic[i] = { w: c.width, h: c.height, k: c.height / im.naturalHeight, pad }; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (o.src.length === 1) { pic[1] = pic[0]; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[1]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); } api.ok++; api.on && api.on(); }; im.src = s.u; });
+  let D = 1; api.size = () => { D = Math.min(devicePixelRatio || 1, 2); const w = Math.round(cv.clientWidth * D), h = Math.round(cv.clientHeight * D); if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } };
+  // each figure: cx (centre), by (feet), h (height) in CSS pixels
+  api.draw = q => { if (!pic[0] || !pic[1] || !cv.width || !ready()) return; const R = (p, a) => { const h = a.h * p.k * D, w = h * p.w / p.h; return [a.cx * D - w / 2, a.by * D - h, w, h]; }; gl.viewport(0, 0, cv.width, cv.height); gl.uniform4fv(U.P, R(pic[0], q.a)); gl.uniform4fv(U.Q, R(pic[1], q.b || q.a)); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.C, q.cell * D); gl.uniform1f(U.K, q.k || 0); gl.uniform1f(U.S, q.gain || o.gain || 1.2); gl.uniform1f(U.F, q.fill ?? 1); gl.uniform1f(U.N, 1); gl.uniform3fv(U.W, o.paper || [.984, .965, .92]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  api.size(); api.on && api.on();
+};
