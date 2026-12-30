@@ -1,92 +1,43 @@
-# 🚀 The Saksham World (Powered by ALEX)
+<img src=".github/banner.webp" alt="The Saksham World: a portfolio with a robot guide" width="100%">
 
-> *"Why write code when you can vibe code?"*
+# The Saksham World
 
-Welcome to the digital headquarters of **Saksham Singh**, a distinctively polished and unnecessarily sophisticated portfolio built with **React**, **Vite**, and **Google Gemini AI**.
+**A portfolio you can talk to.** A small robot called ALEX shows visitors around and answers their questions about my work, so nobody has to dig through a resume.
 
-This isn't just a static resume; it's a living system managed by **ALEX** (Autonomous Logic & Executive Xenobot), your digital guide.
+**[Visit it](https://the-saksham-world.vercel.app)**
 
-## 🌟 Why This Exists (The "Vibe Coding" Manifesto)
+## What it does
 
-Stop watching 4-hour tutorials on "How to center a div".
-This entire project was built using the **Vibe Coding** methodology:
-1.  Open **Google AI Studio** or **Cursor/VS Code**.
-2.  Enable **Gemini 3 Pro**.
-3.  Describe the vibe.
-4.  Refine, iterate, and ship.
+- **Ask ALEX anything.** The chat answers questions about my projects and experience with Google Gemini.
+- **A guide with moods.** ALEX wakes up with the page, gets sleepy late at night and reacts when you touch him. He can also give you a tour.
+- **New wallpaper on each visit.** The page asks an image model for a fresh background, and uses a stored one if that fails.
+- **Make it yours.** Light or dark, and any accent colour you like.
+- **Write to me** from the page. The message goes straight to my inbox.
 
-We are in the era of **Agentic AI**. Use it.
+## How it is built
 
-## 🤖 Features that "Wow"
+React 19, TypeScript, Vite and Tailwind CSS. Gemini for the chat and the wallpapers, EmailJS for messages, Recharts for the skill chart.
 
-### 1. **ALEX (The AI Avatar)**
--   Not a chatbot, but a *personality*.
--   ALEX wakes up, gets sleepy at night (check after 11 PM!), and reacts when you tickle him (hover).
--   **Tech**: Custom CSS animations + State Logic.
+## Run it on your computer
 
-### 2. **Hybrid Theme System (Static + Generative AI)**
--   The background isn't just a random image.
--   **Boot Sequence**: On load, we hit the **Gemini 2.5 Flash API** to generate *unique* abstract wallpapers for both Light and Dark modes.
--   **Fallback**: High-quality Unsplash assets ensure zero layout shift if the API naps.
+```bash
+git clone https://github.com/sakshamXcode/The-Saksham-World.git
+cd The-Saksham-World
+npm install
+npm run dev
+```
 
-### 3. **Smart Navbar**
--   **Premium Glassmorphism**: Blurs that would make Apple jealous.
--   **Color Picker**: Don't like the color? Pick your own accent from the palette.
--   **Dynamic Logo**: A glowing, hovering brand mark.
+It works without keys, only the chat, the wallpapers and the mail form stay off. To turn them on, add a `.env` file:
 
-### 4. **Interactive Feedback**
--   A smooth, multi-step modal to send messages directly to my real inbox via **EmailJS**.
--   ALEX handles the intake process personally.
+```env
+VITE_GEMINI_API_KEY=
+VITE_APP_EMAILJS_SERVICE_ID=
+VITE_APP_EMAILJS_TEMPLATE_ID=
+VITE_APP_EMAILJS_PUBLIC_KEY=
+```
 
-## 🛠️ Tech Stack
-
--   **Core**: React 19, Vite, TypeScript
--   **Styling**: TailwindCSS (The only way to style)
--   **AI Intelligence**: Google Gemini API (`gemini-2.5-flash-image`, `gemini-3-flash-preview`)
--   **Icons**: Lucide React
--   **Charts**: Recharts
--   **Mail**: EmailJS
-
-## 🚀 Getting Started
-
-1.  **Clone the Repo**
-    ```bash
-    git clone https://github.com/your-username/portfolio.git
-    cd portfolio
-    ```
-
-2.  **Install Dependencies**
-    ```bash
-    npm install
-    ```
-
-3.  **Set up Environment Variables**
-    Create a `.env` file in the root:
-    ```env
-    VITE_GEMINI_API_KEY=your_google_ai_key
-    VITE_EMAILJS_SERVICE_ID=your_service_id
-    VITE_EMAILJS_TEMPLATE_ID=your_template_id
-    VITE_EMAILJS_PUBLIC_KEY=your_public_key
-    ```
-    > **Security Note**: Never commit your `.env` file!
-
-4.  **Run the Vibe**
-    ```bash
-    npm run dev
-    ```
-
-## 🛡️ Security & Vulnerabilities
-
--   **Zero Critical Vulnerabilities**: Dependencies are kept fresh.
--   **Env Safety**: API keys are accessed via `import.meta.env` and never hardcoded.
--   **Client-Side AI**: Calls are proxied securely or handled with ephemeral tokens where applicable.
-
-## 🤝 Contributing
-
-Found a bug?
-1.  Ask **Gemini** to fix it.
-2.  Paste the fix in a PR.
-3.  Done.
+> Everything that starts with `VITE_` ends up in the visitor's browser. If you put your own copy online, limit the Gemini key to your website address in the Google Cloud console.
 
 ---
-*Built with ❤️ and ☕ by Saksham Singh.*
+
+More of my projects, and a small toy version of me that dances: **[sakshamxcode.github.io](https://sakshamxcode.github.io)**

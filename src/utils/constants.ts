@@ -1,6 +1,6 @@
 import { RobotMode } from '../components/features/RobotAvatar';
 import { Experience, Project, SkillCategory, Education } from '../types';
-import { Linkedin, Github, Mail, Phone } from 'lucide-react';
+import { Linkedin, Github, Mail } from 'lucide-react';
 
 export const ACCENT_COLORS = [
   '#2563eb', // Blue
@@ -17,7 +17,6 @@ export const SOCIAL_LINKS = [
   { name: 'LinkedIn', url: 'https://www.linkedin.com/in/saksham-singh-a00158272', icon: Linkedin },
   { name: 'GitHub', url: 'https://github.com/sakshamXcode', icon: Github },
   { name: 'Email', url: 'mailto:sakshamsingh4848@gmail.com', icon: Mail },
-  { name: 'Phone', url: 'tel:+918081308505', icon: Phone },
 ];
 
 export const TECH_RESOURCES: Record<string, string> = {
@@ -251,7 +250,7 @@ export const CERTIFICATES = [
 export const RESUME_CONTEXT = `
 You are an AI assistant representing Saksham Singh on his portfolio website.
 Here is Saksham's Resume Data:
-Contact: sakshamsingh4848@gmail.com, +91 8081308505.
+Contact: sakshamsingh4848@gmail.com.
 Education: B.Tech IT at KIIT (CGPA 8.98, 2022-2026). Class 12 (90.6%), Class 10 (95.4%).
 Experience: SDE Intern at MarketsandMarkets (Sept 2025-Present). Built Auto Quality Check System using Python, Celery, Redis, GPT-5. Reduced manual review time by 92%.
 Projects: 
