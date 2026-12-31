@@ -13,11 +13,12 @@
 <link rel="preload" href="shared/fonts/RobotoSerif-Wide.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="shared/fonts/ManufacturingConsent-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="pix/lead.webp" as="image">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="pocket.css">
 <script src="shared/me.js"></script>
 </head>
 <body>
 <nav class="spine" aria-label="Pages"><a href="#front">Front</a><a href="#wait">The 19 seconds</a><a href="#works">Works</a><a href="#rise">Career</a><a href="#forge">Inventions</a><a href="#sunday">Pictures</a><a href="#back">Back page</a><a href="#tomorrow">Tomorrow</a><button data-plain>Plain version</button></nav>
+<button class="pgs" id="pgs" aria-expanded="false" aria-label="Pages of this edition"><span>PAGES</span></button>
 <div id="track" aria-hidden="true"></div>
 <main id="desk">
 
@@ -67,13 +68,13 @@
     <div class="w-part" id="wold"></div>
   </div>
   <div class="watch" id="watch" aria-hidden="true"><b>0.0</b><i>seconds</i></div><em class="ago" id="ago"></em>
-  <div class="cutline"><h2 class="splash" data-h=".38" aria-label="19 seconds surplus to requirements"><span class="ln"><em>19</em> SECONDS</span><span class="ln">SURPLUS TO REQUIREMENTS</span></h2><p>Same call, same answer. 22.6 seconds before, 3.6 after. The rest has been returned to the public.</p></div>
+  <div class="cutline"><h2 class="splash" data-h=".38" data-p="&lt;em&gt;19&lt;/em&gt; SECONDS|SURPLUS TO|REQUIREMENTS" aria-label="19 seconds surplus to requirements"><span class="ln"><em>19</em> SECONDS</span><span class="ln">SURPLUS TO REQUIREMENTS</span></h2><p>Same call, same answer. 22.6 seconds before, 3.6 after. The rest has been returned to the public.</p></div>
   <svg class="snip" id="snip" viewBox="0 0 120 120" aria-hidden="true"></svg>
 </div><div class="rear" aria-hidden="true"></div></section>
 
-<article class="sheet" id="works" data-out="tear"><div class="face">
+<article class="sheet" id="works" data-out="dots:#2b56b4"><div class="face">
   <header class="run"><span>2</span><b>The Outsider</b><span>Works and industry</span></header>
-  <h2 class="splash" data-h=".40" aria-label="Nothing slow is safe"><span class="ln">NOTHING <em>SLOW</em></span><span class="ln">IS SAFE</span></h2>
+  <h2 class="splash" data-h=".40" data-p="NOTHING|&lt;em&gt;SLOW&lt;/em&gt;|IS SAFE" aria-label="Nothing slow is safe"><span class="ln">NOTHING <em>SLOW</em></span><span class="ln">IS SAFE</span></h2>
   <p class="under-splash">Colleagues advised to keep their loading screens indoors</p>
   <div class="grid works">
     <div class="col">
@@ -100,16 +101,17 @@
       <div class="note"><h3 class="head">Chats flee building in four disguises</h3><p>Whole AI conversations can now walk out as PDF, Word, HTML or PowerPoint. One click. No questions at the door.</p></div>
     </div>
   </div>
-  <section class="exam">
-    <h2 class="splash" data-h=".34" aria-label="Robot marks 59 papers. Teacher agrees on 54."><span class="ln">ROBOT MARKS 59 PAPERS.</span><span class="ln">TEACHER AGREES ON <em>54</em>.</span></h2>
-    <div class="marked"><p>Mr Singh’s AI quality check reads a report slide by slide and flags what looks wrong. A person still signs it off. In an early validation its scores landed within 10 points of the human marker on 54 of 59 checks, a correlation of 0.93.</p>
-    <svg id="marks" viewBox="0 0 1160 190" role="img" aria-label="59 pen marks: 54 ticks and 5 crosses"></svg></div>
-  </section>
 </div><div class="rear" aria-hidden="true"></div></article>
 
-<section class="sheet scene" id="rise" data-len="5" aria-label="Local boy makes good: the career so far"><div class="face bleed red-bg">
+<section class="sheet scene" id="exam" data-len="3.4" data-out="tear" aria-label="Robot marks 59 papers. Teacher agrees on 54."><div class="face bleed blu-bg">
+  <canvas id="papers" role="img" aria-label="59 checks on a desk, marked one after another by a robot arm: 54 ticks and 5 crosses"></canvas>
+  <div class="exam-t"><h2 class="splash" data-h=".56" aria-label="Robot marks 59 papers. Teacher agrees on 54."><span class="ln">ROBOT MARKS</span><span class="ln">59 PAPERS.</span><span class="ln">TEACHER AGREES</span><span class="ln">ON <em>54</em>.</span></h2>
+  <p>Mr Singh’s AI quality check reads a report slide by slide and flags what looks wrong. A person still signs it off. In an early validation its scores landed within 10 points of the human marker on 54 of 59 checks, a correlation of 0.93.</p></div>
+</div><div class="rear" aria-hidden="true"></div></section>
+
+<section class="sheet scene" id="rise" data-len="5" data-out="dots:#f6c640" aria-label="Local boy makes good: the career so far"><div class="face bleed red-bg">
   <div class="rays" id="rays"></div>
-  <h2 class="splash rise-h" data-h=".62" aria-label="Local boy makes good"><span class="ln">LOCAL BOY</span><span class="ln">MAKES GOOD</span></h2>
+  <h2 class="splash rise-h" data-h=".62" data-p="LOCAL|BOY|MAKES|GOOD" aria-label="Local boy makes good"><span class="ln">LOCAL BOY</span><span class="ln">MAKES GOOD</span></h2>
   <div class="pile" id="pile">
     <article class="extra"><b>The Outsider</b><time>2022</time><h3 class="splash" data-h=".30"><span class="ln">BOY AND LAPTOP</span><span class="ln">ENROL TOGETHER</span></h3><img data-src="pix/rise3.webp" alt=""><p>KIIT Bhubaneswar lets both in. B.Tech in Information Technology begins. Only one of them ever sleeps.</p></article>
     <article class="extra"><b>The Outsider</b><time>Between lectures</time><h3 class="splash" data-h=".30"><span class="ln"><em>300</em> PROBLEMS</span><span class="ln">SOLVED, NO WITNESSES</span></h3><img data-src="pix/rise2.webp" alt=""><p>More than 300 algorithm and SQL problems found solved. Suspect says he was “just passing the time complexity”.</p></article>
@@ -131,9 +133,9 @@
   <div class="stampd" id="stampd" aria-hidden="true">Dangerous</div>
 </div><div class="rear" aria-hidden="true"></div></section>
 
-<article class="sheet" id="inventions"><div class="face">
+<article class="sheet" id="inventions" data-out="iris:#rd@.64,.27"><div class="face">
   <header class="run"><span>3</span><b>The Outsider</b><span>Inventions</span></header>
-  <h2 class="splash" data-h=".40" aria-label="Butler found living in laptop"><span class="ln">BUTLER FOUND</span><span class="ln">LIVING IN <em>LAPTOP</em></span></h2>
+  <h2 class="splash" data-h=".40" data-p="BUTLER|FOUND LIVING|IN &lt;em&gt;LAPTOP&lt;/em&gt;" aria-label="Butler found living in laptop"><span class="ln">BUTLER FOUND</span><span class="ln">LIVING IN <em>LAPTOP</em></span></h2>
   <p class="under-splash">Pays no rent. Asks before touching anything dangerous</p>
   <div class="grid inv">
     <div class="alex" id="alex">
@@ -147,7 +149,7 @@
       <a id="train" class="want" href="https://train-ai-coach.vercel.app" target="_blank" rel="noopener"><b>Wanted: you</b>trAIn, the AI career coach, will see you now. Resumes, mock interviews, honest feedback. Built with Next.js and Gemini.</a>
       <a href="https://your-goldfish.vercel.app" target="_blank" rel="noopener"><b>Pets</b>Goldfish, one. Lives in a browser. Needs no feeding.</a>
       <a href="https://sakshamxcode.github.io" target="_blank" rel="noopener"><b>Nightlife</b>Miniature Saksham. Dances all night, takes requests. No cover charge.</a>
-      <p><b>Lost</b>One semicolon, line 412. Sentimental value.</p>
+      <p class="lost"><b>Lost</b>One semicolon, line 412. Sentimental value.</p>
     </div>
   </div>
 </div><div class="rear" aria-hidden="true"></div></article>
@@ -157,13 +159,13 @@
   <a class="strip-end" id="stripend" href="https://github.com/sakshamXcode/troupe-lite" target="_blank" rel="noopener"><h2>Troupe Lite</h2><p>One AI coding agent, run like a decent team. A worker’s report is a claim, so somebody checks it.</p><span class="btn">See the crew on GitHub</span></a>
 </div><div class="rear" aria-hidden="true"></div></section>
 
-<section class="sheet scene" id="sunday" data-len="6.4" aria-label="The Sunday supplement, in colour"><div class="face bleed sun-bg">
+<section class="sheet scene" id="sunday" data-len="6.4" data-out="hall" aria-label="The Sunday supplement, in colour"><div class="face bleed sun-bg">
   <div class="world" id="pv"></div>
 </div><div class="rear" aria-hidden="true"></div></section>
 
-<article class="sheet" id="back"><div class="face">
+<article class="sheet" id="back" data-out="spin"><div class="face">
   <header class="run"><span>4</span><b>The Outsider</b><span>Back page</span></header>
-  <h2 class="splash" data-h=".34" aria-label="Who is this man, and why is he awake?"><span class="ln">WHO IS THIS MAN,</span><span class="ln">AND WHY IS HE <em>AWAKE?</em></span></h2>
+  <h2 class="splash" data-h=".34" data-p="WHO IS|THIS MAN,|AND WHY IS|HE &lt;em&gt;AWAKE?&lt;/em&gt;" aria-label="Who is this man, and why is he awake?"><span class="ln">WHO IS THIS MAN,</span><span class="ln">AND WHY IS HE <em>AWAKE?</em></span></h2>
   <div class="grid who" id="who">
     <figure class="mug"><canvas id="mug" role="img" aria-label="Halftone portrait of Saksham Singh with a red pencil ring drawn around his head"></canvas><svg viewBox="0 0 400 480" aria-hidden="true"><path class="ring" pathLength="1" d="M96,150 C90,20 320,6 326,160 C332,320 110,330 92,190 C84,110 150,40 240,46"/><text x="226" y="440">that’s him</text></svg></figure>
     <div><p class="deck">Police are not looking for him. Recruiters may</p>
@@ -196,5 +198,5 @@
 </div></section>
 </main>
 <div id="tears" aria-hidden="true"></div>
-<script src="art.js"></script><script src="xword.js"></script><script src="halftone.js"></script><script src="press.js"></script><script src="scenes.js"></script><script src="paper.js"></script>
+<script src="art.js"></script><script src="xword.js"></script><script src="halftone.js"></script><script src="press.js"></script><script src="moves.js"></script><script src="stack.js"></script><script src="scenes.js"></script><script src="paper.js"></script>
 </body></html>

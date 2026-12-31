@@ -1,0 +1,41 @@
+/* How one whole screen hands over to the next. Every move is written in screen coordinates, so the desktop press and the phone stack share them. */
+const Moves = (() => {
+  const v = (n, d = 1) => (+n).toFixed(d), at = (x, y, m) => `translate(${v(x)}px,${v(y)}px) ${m} translate(${v(-x)}px,${v(-y)}px)`, io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const swap = { tear: 1, dots: 1, iris: 1 }, top = { open: 1, spin: 1, drop: 1, slide: 1 }; /* swap: the change happens behind something; top: the new screen lies above the old one */
+  const LEN = { flip: 1, lift: .95, tear: 1.2, open: 1.25, dots: 1.1, iris: 1.45, spin: 1.25, hall: 2.2, toss: .8, slide: .85, drop: .85, dive: 1 };
+  /* the point a dive or an iris closes on: "#id@x,y" with x and y as parts of that thing */
+  const pts = new Map(), forget = () => pts.clear(), point = (arg, box) => { if (pts.has(arg)) return pts.get(arg); const [sel, f] = arg.split('@'), e = sel && document.querySelector(sel), [fx, fy] = (f || '.5,.5').split(',').map(Number); let p = [Press.vw * .5, Press.vh * .45]; if (e) { const keep = box.style.transform; if (Press.stack) box.style.transform = 'none'; else box.style.transform = keep.replace(/^.*(translate3d\([^)]*\))$/, '$1'); const r = e.getBoundingClientRect(); box.style.transform = keep; p = [cl(r.left + r.width * fx, Press.vw * .08, Press.vw * .92), cl(r.top + r.height * fy, Press.vh * .08, Press.vh * .9)]; } pts.set(arg, p); return p; };
+  /* the press hall: every page of the edition on one wall, four across and three down */
+  const Z = .232, GX = .07, GY = .07, A = [1, 2], B = [2, 2]; let wall = null, wallOn = false;
+  const cam = f => { const W = Press.vw, H = Press.vh, cw = W * (1 + GX), ch = H * (1 + GY), k = io(span(f, 0, .46)) - io(span(f, .54, 1)), z = Math.exp(Math.log(Z) * k), q = (1 / z - 1) / (1 / Z - 1), P = f < .5 ? A : B, c = (p, i) => i ? p[1] * ch + H / 2 : p[0] * cw + W / 2, mid = [2 * cw - W * GX / 2, 1.5 * ch - H * GY / 2]; return { W, H, cw, ch, z, x: mix(c(P, 0), mid[0], q), y: mix(c(P, 1), mid[1], q) }; };
+  const cellAt = (p, f) => { const c = cam(f); return `translate(${v(c.W / 2 + (p[0] * c.cw - c.x) * c.z)}px,${v(c.H / 2 + (p[1] * c.ch - c.y) * c.z)}px) scale(${c.z.toFixed(4)})`; };
+  const hall = f => { const on = f > 0 && f < 1; if (!on) { if (wallOn) { wallOn = false; wall.style.visibility = 'hidden'; } return; } if (!wall) hang(); if (!wallOn) { wallOn = true; wall.style.visibility = 'visible'; } const c = cam(f), s = c.z / Z; wall.style.transform = `translate3d(${v(c.W / 2 - (c.x + c.W) * c.z)}px,${v(c.H / 2 - (c.y + c.H) * c.z)}px,0) scale(${s.toFixed(4)})`; };
+  const hang = () => { if (!wall) { wall = document.createElement('div'); wall.id = 'wall'; wall.setAttribute('aria-hidden', 'true'); wall.innerHTML = '<img alt="">'; $('#desk').append(wall); } const W = Press.vw, H = Press.vh, img = wall.firstChild, u = `pix/wall-${W < 821 ? 'phone' : 'desk'}.webp`; if (img.getAttribute('src') !== u) { img.src = u; img.decode().catch(() => {}); }
+    /* the wall is one screen larger than the pages on every side */ wall.style.width = v((4 * (1 + GX) - GX + 2) * W * Z) + 'px'; wall.style.height = v((3 * (1 + GY) - GY + 2) * H * Z) + 'px'; img.style.cssText = `left:${v(W * Z)}px;top:${v(H * Z)}px;width:${v((4 * (1 + GX) - GX) * W * Z)}px;height:${v((3 * (1 + GY) - GY) * H * Z)}px`; };
+  const none = { m: '', s: 0, o: 1 }, r = (m, s = 0, o = 1) => ({ m, s, o });
+  const out = (kind, arg, f, box) => { const W = Press.vw, H = Press.vh, e = ease(f); switch (kind) {
+    case 'flip': return r(`rotateZ(${v(-Math.sin(f * Math.PI) * 5, 3)}deg) rotateY(${v(-e * 178, 3)}deg)`, Math.min(.85, f * 1.5));
+    case 'lift': return r(`translate(${v(W / 2)}px,${v(H * .5)}px) perspective(1500px) translate(${v(-W / 2)}px,${v(-H * .5)}px) rotateZ(${v(Math.sin(f * Math.PI) * -2.4, 2)}deg) rotateX(${v(e * 116, 2)}deg)`, f * .5);
+    case 'toss': { const d = +arg || 1, q = f * f * (1.6 - .6 * f); return r(at(W * .5, H * 1.1, `translate(${v(d * q * W * 1.3)}px,${v(-Math.sin(f * 2.2) * H * .16)}px) rotate(${v(d * q * 46, 2)}deg)`)); }
+    case 'slide': return r(at(W / 2, H * .3, `scale(${v(1 - .16 * e, 4)}) rotate(${v(-2.5 * e, 2)}deg)`), .6 * e);
+    case 'drop': return r(at(W / 2, H / 2, `scale(${v(1 - .1 * e, 4)})`), .6 * e);
+    case 'spin': return r(at(W / 2, H / 2, `scale(${v(1 - .14 * e, 4)})`), .62 * span(f, 0, .6));
+    case 'dive': { const p = point(arg, box); return r(at(p[0], p[1], `scale(${v(1 + 13 * f * f * f, 4)})`), 0, 1 - span(f, .5, .78)); }
+    case 'hall': return r(cellAt(A, f));
+    case 'iris': { const p = point(arg, box); return r(at(p[0], p[1], `scale(${v(1 + .35 * ease(span(f, 0, .5)), 4)})`)); }
+    case 'dots': return r(at(W / 2, H / 2, `scale(${v(1 + .08 * ease(span(f, 0, .5)), 4)})`)); } return none; };
+  const into = (kind, arg, f) => { const W = Press.vw, H = Press.vh, e = ease(f), rise = 1 - out3(f); switch (kind) {
+    case 'lift': case 'toss': return r(at(W / 2, H / 2, `scale(${v(1 - .13 * rise, 4)})`), .5 * rise);
+    case 'slide': return r(at(W / 2, H / 2, `translate(0,${v((1 - e) * H * 1.12)}px) rotate(${v((1 - e) * 7, 2)}deg)`));
+    case 'drop': { const u = 1 - e; return r(at(W / 2, H / 2, `translate(${v(u * W * .25)}px,${v(-u * H * 1.35)}px) rotate(${v(u * 24, 2)}deg) scale(${v(1 + u * .5, 4)})`)); }
+    case 'spin': { const u = span(f, .04, .88), q = 1 - u, hit = Math.sin(span(f, .88, 1) * Math.PI) * .028; return r(at(W / 2, H / 2, `rotate(${v(-Math.pow(q, 1.6) * 1000, 2)}deg) scale(${v(mix(.015, 1, u * u * (1.6 - .6 * u)) + hit, 4)})`)); }
+    case 'dive': return r(at(W / 2, H / 2, `scale(${v(mix(.42, 1, ease(span(f, .1, 1))), 4)})`), .6 * (1 - span(f, .2, .9)));
+    case 'hall': return r(cellAt(B, f));
+    case 'iris': case 'dots': return r(at(W / 2, H / 2, `scale(${v(1.1 - .1 * ease(span(f, .5, 1)), 4)})`)); } return none; };
+  /* ink on the glass: halftone dots that swell until the screen is one colour, and the cartoon iris */
+  const cv = document.createElement('canvas'); cv.id = 'ink'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); let x = null, was = '', D = 1; const RINGS = ['#cf3420', '#fff3dc', '#f6c640', '#cf3420', '#fff3dc', '#1b1714'];
+  const ink = (kind, arg, f, box) => { const on = kind && f > 0 && f < 1, key = on ? kind + f.toFixed(4) : ''; if (key === was) return; was = key; cv.style.visibility = on ? 'visible' : 'hidden'; if (!on) return; x = x || cv.getContext('2d'); const W = Press.vw, H = Press.vh; D = Math.min(devicePixelRatio || 1, W < 821 ? 2 : 1.25); const cw = Math.round(W * D), ch = Math.round(H * D); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; cv.style.height = H + 'px'; } x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H);
+    if (kind === 'dots') { const c = Math.max(46, Math.min(W, H) / (W < 821 ? 7.5 : 9)), R = c * .74, g = span(f, .02, .47), b = span(f, .53, .98); if (g >= 1 && b <= 0) { x.fillStyle = arg; x.fillRect(0, 0, W, H); return; } x.fillStyle = arg; x.beginPath(); const far = W + H; for (let j = -1, Y = 0; Y < H + c; Y += c * .5, j++) for (let X = j % 2 ? c * .5 : 0; X < W + c; X += c) { const d = (X * .55 + (H - Y)) / (W * .55 + H), k = b > 0 ? 1 - cl(b * 2.1 - d * 1.1) : cl(g * 2.1 - d * 1.1), q = R * k; if (q > .4) { x.moveTo(X + q, Y); x.arc(X, Y, q, 0, 7); } } x.fill(); return; }
+    const shut = f < .5, p = shut ? point(arg, box) : [W / 2, H / 2], far = Math.hypot(Math.max(p[0], W - p[0]), Math.max(p[1], H - p[1])), e = shut ? 1 - out3(span(f, .03, .4)) : Math.pow(span(f, .54, .97), 1.7), eye = shut ? (1 - span(f, .44, .49)) * Math.min(W, H) * .085 : 0, hole = Math.max(eye, e * far), w = Math.max(W, H) * .085; for (let n = Math.ceil(far / w) + 1; n >= 0; n--) { x.fillStyle = RINGS[n % RINGS.length]; x.beginPath(); x.arc(p[0], p[1], hole + (n + 1) * w * (.55 + .45 * (1 - e)), 0, 7); x.fill(); } if (hole > .5) { x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(p[0], p[1], hole, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over'; } };
+  return { swap, top, LEN, out, into, ink, hall, hang, forget, parse: s => { const i = (s || '').indexOf(':'); return i < 0 ? [s || '', ''] : [s.slice(0, i), s.slice(i + 1)]; } };
+})();

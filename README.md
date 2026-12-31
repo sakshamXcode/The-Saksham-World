@@ -23,6 +23,8 @@ Plain HTML, CSS and JavaScript. No framework, no build step, nothing to install.
 | File | What it does |
 | --- | --- |
 | [`press.js`](public/press.js) | Turns scrolling into page turns, stretches the headlines and tears the paper |
+| [`moves.js`](public/moves.js) | The ways one page hands over to the next: ink dots, a closing circle, a spin, a flight over the press hall |
+| [`stack.js`](public/stack.js) | The phone edition: every clipping becomes a full screen that flips, flies or opens into the next |
 | [`scenes.js`](public/scenes.js) | The big scroll scenes |
 | [`halftone.js`](public/halftone.js) | Prints my photos as ink dots, live, with WebGL |
 | [`paper.js`](public/paper.js) | The radio, the crossword and the other small things you can touch |
