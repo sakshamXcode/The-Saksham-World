@@ -17,11 +17,11 @@ window.ME = {
       'Prototyped a four-stage LLM pipeline for market-sizing research.',
       'Built the usage dashboard that became the foundation of the company’s admin portal.'] }],
   projects: [
-    { n: 'Forge', u: 'https://github.com/sakshamXcode/forge', p: 'A local AI mentor. Bring one project idea and it becomes a daily learn, build and assess programme, 84 days long, that checks your work.' },
-    { n: 'ALEX', u: 'https://github.com/sakshamXcode/alex', p: 'A desktop assistant that runs on your own computer. Talk to it, watch your coding agents work, and approve what they do. Pure Python, no packages.' },
-    { n: 'Troupe Lite', u: 'https://github.com/sakshamXcode/troupe-lite', p: 'Makes one AI coding agent work like a small, well-run team: a plan, side workers, and evidence before anything counts as done.' },
-    { n: 'trAIn', u: 'https://train-ai-coach.vercel.app', p: 'An AI career coach: resumes, mock interviews and career insights. Next.js and Gemini, live on the web.' },
-    { n: 'Your Goldfish', u: 'https://your-goldfish.vercel.app', p: 'A goldfish that lives in your browser.' },
+    { n: 'Forge', u: 'https://github.com/sakshamXcode/forge', h: 'forge', p: 'A local AI mentor. Bring one project idea: the AI works out how many days it needs and turns it into a daily learn, build and assess programme that checks your work.' },
+    { n: 'ALEX', u: 'https://github.com/sakshamXcode/alex', h: 'alex', p: 'A desktop assistant that runs on your own computer. Talk to it, watch your coding agents work, and approve what they do. Pure Python, no packages.' },
+    { n: 'Troupe Lite', u: 'https://github.com/sakshamXcode/troupe-lite', h: 'troupe-lite', p: 'Makes one AI coding agent work like a small, well-run team: a plan, side workers, and evidence before anything counts as done.' },
+    { n: 'trAIn', u: 'https://train-ai-coach.vercel.app', h: 'trAIn-AI-Career-Coach', p: 'An AI career coach: resumes, mock interviews and career insights. Next.js and Gemini, live on the web.' },
+    { n: 'Your Goldfish', u: 'https://your-goldfish.vercel.app', h: 'your-goldfish', p: 'A shared memory for two people: save an idea or a link, both vote, and it becomes a plan. React and Supabase, live on the web.' },
     { n: 'My GitHub page', u: 'https://sakshamxcode.github.io', p: 'The projects as small scenes you can play with.' }],
   skills: { Languages: 'Python, TypeScript, JavaScript, Java, C++', 'Front end': 'React, Next.js, Redux, TanStack Query, Tailwind CSS', 'Back end': 'FastAPI, Celery, REST APIs, Redis, MongoDB, MySQL', AI: 'RAG, LLM evals, prompt engineering, MCP, Braintrust, OpenAI, Claude and Gemini APIs', Tools: 'Git, Linux, Playwright' },
   school: ['B.Tech, Information Technology, KIIT Bhubaneswar, 2022 to 2026. CGPA 9.11.', 'IBM Machine Learning Professional Certificate, Coursera, June 2025.', '300+ data structure, algorithm and SQL problems solved.']
@@ -41,11 +41,12 @@ window.ME = {
   @media print{html.paper,html.paper body{display:block!important;position:static!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;perspective:none!important}html.paper body>*:not(#plain){display:none!important}html.paper body::before,html.paper body::after{display:none!important}
   .paper #plain{display:block;position:static;width:auto;max-height:none;margin:0;overflow:visible;border-radius:0;font-size:9.7pt;line-height:1.36}.paper #plain .in{padding:0}.paper #plain p,.paper #plain li{max-width:none}.paper #plain p{margin-bottom:3pt}.paper #plain li{margin:2pt 0}.paper #plain h2{font-size:22pt;margin-bottom:2pt}.paper #plain h3{font-size:12pt;margin:11pt 0 5pt;padding-top:6pt;border-top-width:1.5px;break-after:avoid}.paper #plain h4{font-size:10.4pt;margin:7pt 0 2pt;break-after:avoid}.paper #plain dl{gap:2pt 14pt}}`;
   document.head.append(el(`<style>${css}</style>`));
+  const how = document.getElementById('toc') || /\/how\//.test(location.pathname) ? '' : 'how/'; // the technical supplement lies next to the paper
   const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   const d = el(`<dialog id="plain" aria-label="Plain version"><div class="top"><button data-p>Print or save as PDF</button><button data-c>Close</button></div><div class="in"><h2>${M.name}</h2><p>${M.role}. KIIT class of 2026.</p>
   <p class="links">${a('mailto:' + M.mail, M.mail)}${a(M.links.linkedin, 'LinkedIn')}${a(M.links.github, 'GitHub')}${a(M.links.x, 'X')}</p>
   <h3>Work</h3>${M.jobs.map(j => `<h4>${j.t}<span>${j.d}</span></h4>${j.p ? `<p>${j.p}</p>` : ''}<ul>${j.l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
-  <h3>Projects</h3>${M.projects.map(p => `<p><strong>${a(p.u, p.n)}</strong>: ${p.p}</p>`).join('')}
+  <h3>Projects</h3>${M.projects.map(p => `<p><strong>${a(p.u, p.n)}</strong>: ${p.p}${p.h ? ` <a href="${how}#${p.h}">How it works</a>` : ''}</p>`).join('')}
   <h3>Skills</h3><dl>${Object.entries(M.skills).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><h3>Education</h3><ul>${M.school.map(x => `<li>${x}</li>`).join('')}</ul></div></dialog>`);
   window.openPlain = () => { if (!d.isConnected) document.body.append(d); if (!d.open) d.showModal(); d.scrollTop = 0; };
   d.addEventListener('click', e => { if (e.target === d || e.target.dataset.c !== undefined) d.close(); if (e.target.dataset.p !== undefined) print(); });

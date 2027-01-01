@@ -17,7 +17,7 @@
 <script src="shared/me.js"></script>
 </head>
 <body>
-<nav class="spine" aria-label="Pages"><a href="#front">Front</a><a href="#wait">The 19 seconds</a><a href="#works">Works</a><a href="#rise">Career</a><a href="#forge">Inventions</a><a href="#sunday">Pictures</a><a href="#back">Back page</a><a href="#tomorrow">Tomorrow</a><button data-plain>Plain version</button></nav>
+<nav class="spine" aria-label="Pages"><a href="#front">Front</a><a href="#wait">The 19 seconds</a><a href="#works">Works</a><a href="#rise">Career</a><a href="#forge">Inventions</a><a href="how/">How it works</a><a href="#sunday">Pictures</a><a href="#back">Back page</a><a href="#tomorrow">Tomorrow</a><button data-plain>Plain version</button></nav>
 <button class="pgs" id="pgs" aria-expanded="false" aria-label="Pages of this edition"><span>PAGES</span></button>
 <div id="track" aria-hidden="true"></div>
 <main id="desk">
@@ -28,7 +28,7 @@
     <h1 class="title">The Outsider</h1>
     <div class="ear r"><b>In a hurry?</b><button data-plain>Read the plain version, one page, no jokes</button></div>
   </header>
-  <div class="date"><span>Vol. 2026</span><span>All the news that fits in the context window</span><span id="today">Late night edition</span></div>
+  <div class="date"><span id="vol">Vol. 2027</span><span>All the news that fits in the context window</span><span id="today">Late night edition</span></div>
   <div class="fold">
     <div class="lede">
       <p class="strap"><b>Full stack and AI developer at large</b></p>
@@ -48,10 +48,11 @@
       <p>Neighbours describe Mr Singh as quiet, polite and usually awake.</p>
     </div>
     <nav class="index" aria-label="Inside this edition">
-      <a href="#forge"><b>Forge</b><span>One project idea, 84 days, no mercy</span></a>
+      <a href="#forge"><b>Forge</b><span>One project idea, as many days as it takes, no mercy</span></a>
       <a href="#inventions"><b>ALEX</b><span>Butler found living in laptop</span></a>
       <a href="#strip"><b>Troupe Lite</b><span>The crew that checks its own work</span></a>
       <a href="#sunday"><b>In colour</b><span>The man, away from his desk, briefly</span></a>
+      <a class="eng" href="how/"><b>For engineers</b><span>How every project works inside: drawings, decisions, and what goes wrong</span></a>
     </nav>
     <div class="stop"><b>Stop press</b><p>Teams bot goes live in production. Now posts market briefs to people who were only trying to have lunch.</p></div>
   </div>
@@ -121,14 +122,14 @@
   </div>
 </div><div class="rear" aria-hidden="true"></div></section>
 
-<section class="sheet scene" id="forge" data-len="3.4" aria-label="Forge: dangerous in 84 days"><div class="face bleed yel-bg">
+<section class="sheet scene" id="forge" data-len="3.4" aria-label="Forge: dangerous in due time"><div class="face bleed yel-bg">
   <canvas id="forgepic" role="img" aria-label="Halftone portrait of Saksham Singh looking down at his work"></canvas>
   <div class="forge-t">
     <p class="script">Learn at home, in your own time!</p>
-    <h2 class="splash" data-h=".42" aria-label="Dangerous in 84 days"><span class="ln">DANGEROUS</span><span class="ln">IN 84 DAYS</span></h2>
+    <h2 class="splash" data-h=".42" aria-label="Dangerous in due time"><span class="ln">DANGEROUS</span><span class="ln">IN DUE TIME</span></h2>
     <div class="forge-b"><div class="cal" id="cal" aria-hidden="true"></div>
-    <div class="forge-p"><p>Bring one project idea. <b>Forge</b>, a mentor that lives on your computer, turns it into a daily round of lessons, building and exams, and checks whether you did it.</p>
-    <p class="cta"><a class="btn" href="https://github.com/sakshamXcode/forge" target="_blank" rel="noopener">Send no money. Get Forge on GitHub</a></p></div></div>
+    <div class="forge-p"><p>Bring one project idea. <b>Forge</b>, a mentor that lives on your computer, works out how many days it takes: 54 for a bill splitter, 241 for a clinic. Then come lessons, building and exams, every day, and it checks whether you did them.</p>
+    <p class="cta"><a class="btn" href="https://github.com/sakshamXcode/forge" target="_blank" rel="noopener">Send no money. Get Forge</a><a class="btn lid" href="how/#forge">How it works</a></p></div></div>
   </div>
   <div class="stampd" id="stampd" aria-hidden="true">Dangerous</div>
 </div><div class="rear" aria-hidden="true"></div></section>
@@ -142,12 +143,12 @@
       <button id="radio" aria-label="Switch ALEX on and hear it speak"><svg viewBox="0 44 412 464" id="rd"></svg></button>
       <div><p class="script red">Every modern home needs one</p><h3 class="alexn">ALEX</h3>
       <p>Speak or type. ALEX answers, puts up live widgets, watches your coding agents and asks before anything dangerous. It runs on your own machine, in pure Python, with no packages to install.</p>
-      <p class="say" id="say">Press the radio. It talks.</p><p class="cta"><a class="btn" href="https://github.com/sakshamXcode/alex" target="_blank" rel="noopener">Take ALEX home</a></p></div>
+      <p class="say" id="say">Press the radio. It talks.</p><p class="cta"><a class="btn" href="https://github.com/sakshamXcode/alex" target="_blank" rel="noopener">Take ALEX home</a><a class="btn lid" href="how/#alex">How it works</a></p></div>
     </div>
     <div class="small">
       <h3 class="slug">Classified</h3>
       <a id="train" class="want" href="https://train-ai-coach.vercel.app" target="_blank" rel="noopener"><b>Wanted: you</b>trAIn, the AI career coach, will see you now. Resumes, mock interviews, honest feedback. Built with Next.js and Gemini.</a>
-      <a href="https://your-goldfish.vercel.app" target="_blank" rel="noopener"><b>Pets</b>Goldfish, one. Lives in a browser. Needs no feeding.</a>
+      <a href="https://your-goldfish.vercel.app" target="_blank" rel="noopener"><b>Pets</b>Your Goldfish. Forgets nothing. Keeps the plans two people make, once both have said yes. Needs no feeding.</a>
       <a href="https://sakshamxcode.github.io" target="_blank" rel="noopener"><b>Nightlife</b>Miniature Saksham. Dances all night, takes requests. No cover charge.</a>
       <p class="lost"><b>Lost</b>One semicolon, line 412. Sentimental value.</p>
     </div>
@@ -156,8 +157,23 @@
 
 <section class="sheet scene" id="strip" data-len="5.4" data-out="tear" aria-label="Troupe Lite, the comic strip"><div class="face bleed strip-bg">
   <div class="world" id="sv"></div>
-  <a class="strip-end" id="stripend" href="https://github.com/sakshamXcode/troupe-lite" target="_blank" rel="noopener"><h2>Troupe Lite</h2><p>One AI coding agent, run like a decent team. A worker’s report is a claim, so somebody checks it.</p><span class="btn">See the crew on GitHub</span></a>
+  <div class="strip-end" id="stripend"><h2>Troupe Lite</h2><p>One AI coding agent, run like a decent team. A worker’s report is a claim, so somebody checks it.</p><a class="btn" href="https://github.com/sakshamXcode/troupe-lite" target="_blank" rel="noopener">See the crew on GitHub</a><a class="btn lid" href="how/#troupe-lite">How it works</a></div>
 </div><div class="rear" aria-hidden="true"></div></section>
+
+<article class="sheet" id="engine" data-out="dots:#cf3420"><div class="face">
+  <header class="run"><span>3a</span><b>The Outsider</b><span>For engineers</span></header>
+  <h2 class="splash" data-h=".25" data-p="NOW WITH|THE &lt;em&gt;LID&lt;/em&gt; OFF" aria-label="Now with the lid off"><span class="ln">NOW WITH THE <em>LID</em> OFF</span></h2>
+  <p class="under-splash">Six machines, opened on the kitchen table. Why each one was built, and how it works inside</p>
+  <div class="machs">
+    <a class="mach" href="how/#forge"><h3>Forge</h3><p>AI builds your app in an afternoon. Then it breaks, and you cannot fix it. Forge makes you write every part yourself, and real tests check it.</p><span class="chain"><i>idea</i><i>plan</i><i>lesson</i><i>code</i><i>tests</i><i>next day</i></span><b>Look inside</b></a>
+    <a class="mach" href="how/#alex"><h3>ALEX</h3><p>Several AI agents are at work, and one waits for an answer in a window nobody looks at. ALEX shows them all, and asks before a risky step.</p><span class="chain"><i>your voice</i><i>easy or hard?</i><i>AI</i><i>your click</i><i>done</i></span><b>Look inside</b></a>
+    <a class="mach" href="how/#troupe-lite"><h3>Troupe Lite</h3><p>An AI agent says “done” and has run nothing. Troupe Lite wants proof, and stops every push you did not order.</p><span class="chain"><i>plan</i><i>scout</i><i>build</i><i>test</i><i>review</i><i>guard</i></span><b>Look inside</b></a>
+    <a class="mach" href="how/#trAIn-AI-Career-Coach"><h3>trAIn</h3><p>You know a bit of everything, and nothing feels solid. trAIn helps you find solid ground in one field.</p><span class="chain"><i>field</i><i>AI</i><i>dashboard</i><i>ten questions</i><i>one tip</i></span><b>Look inside</b></a>
+    <a class="mach" href="how/#your-goldfish"><h3>Your Goldfish</h3><p>Two people say “we should do that sometime”, and both forget. This one remembers, and both have to say yes.</p><span class="chain"><i>a link</i><i>its picture</i><i>two votes</i><i>a plan</i><i>a memory</i></span><b>Look inside</b></a>
+    <a class="mach" href="how/#The-Saksham-World"><h3>This paper</h3><p>Most portfolios look the same. This one is a newspaper without a framework: scrolling turns the pages.</p><span class="chain"><i>your thumb</i><i>the press</i><i>a scene</i><i>ink</i></span><b>Look inside</b></a>
+  </div>
+  <p class="cta allm"><a class="btn big-btn" href="how/">Read the technical supplement</a><span>Drawings, one request followed step by step, every decision with its price, and links into the code.</span></p>
+</div><div class="rear" aria-hidden="true"></div></article>
 
 <section class="sheet scene" id="sunday" data-len="6.4" data-out="hall" aria-label="The Sunday supplement, in colour"><div class="face bleed sun-bg">
   <div class="world" id="pv"></div>

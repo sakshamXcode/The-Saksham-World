@@ -4,7 +4,7 @@
 
 **My portfolio, printed as a newspaper.** The headlines stretch, the pages tear, and the news is all about one developer.
 
-**[Read today's edition](https://the-saksham-world.vercel.app)**
+**[Read today's edition](https://the-saksham-world.vercel.app)** · **[How each project works, for engineers](https://the-saksham-world.vercel.app/how/)**
 
 ## What is inside
 
@@ -12,6 +12,7 @@
 - **The 19 seconds.** Scroll through the wait that nobody has to sit through any more.
 - **Career.** From intern to full stack developer, one sheet at a time.
 - **Inventions.** Forge, ALEX and Troupe Lite. The radio in the ALEX advert talks if you press it.
+- **The technical supplement.** For every project: why it exists, a drawing of how it works, one request followed step by step, what I decided and what that cost, and what it cannot do. Every step links to the code.
 - **The back page.** A crossword you can really solve.
 - **Tomorrow's paper.** Type your company's name into the headline and it writes me an email.
 - **In a hurry?** The plain version is one page with no jokes, and it prints on one sheet of A4.
@@ -29,6 +30,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, nothing to install.
 | [`halftone.js`](public/halftone.js) | Prints my photos as ink dots, live, with WebGL |
 | [`paper.js`](public/paper.js) | The radio, the crossword and the other small things you can touch |
 | [`me.js`](public/shared/me.js) | The facts, and the plain version made from them |
+| [`how/`](public/how) | The technical supplement: [`projects.json`](public/how/projects.json) holds the facts, [`draw.js`](public/how/draw.js) makes the drawings from them |
 
 If your device asks for less motion, the paper lies still and reads like an ordinary page.
 
